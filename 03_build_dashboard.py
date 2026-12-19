@@ -710,6 +710,63 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
     border-radius: 10px; padding: 8px 14px; font-size: 14px; cursor: pointer;
   }
+  .header-right {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  }
+  .guide-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #1e3a5f, #1d4ed8);
+    color: #f8fafc; border: 1px solid #3b82f6; border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: 0.15s;
+  }
+  .guide-btn:hover { filter: brightness(1.12); }
+  .guide-modal {
+    width: min(860px, 100%); max-height: 90vh; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; line-height: 1.65; font-size: 14px;
+  }
+  .guide-modal .modal-head {
+    position: sticky; top: -18px; background: var(--panel);
+    padding: 12px 0; margin: -12px 0 12px; border-bottom: 1px solid var(--border); z-index: 5;
+  }
+  .guide-kicker { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #f59e0b; text-transform: uppercase; }
+  .guide-h3 { margin: 20px 0 10px; font-size: 16px; color: #38bdf8; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .guide-h4 { margin: 14px 0 8px; font-size: 14px; color: #f8fafc; }
+  .guide-callout {
+    background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8;
+    border-radius: 8px; padding: 12px 14px; margin: 12px 0; color: #e2e8f0;
+  }
+  .guide-diagram {
+    background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin: 14px 0; text-align: center;
+  }
+  .guide-diagram svg { width: 100%; height: auto; display: block; }
+  .guide-caption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .guide-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 12px 0; }
+  .guide-box {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  }
+  .guide-box.head-box { border-top: 3px solid #f97316; }
+  .guide-box.body-box { border-top: 3px solid #38bdf8; }
+  .guide-box ul { margin: 8px 0 0; padding-left: 18px; }
+  .guide-box li { margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
+  .guide-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+  .guide-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .guide-table th, .guide-table td {
+    padding: 9px 10px; text-align: left !important; border-bottom: 1px solid #1e2d48;
+    white-space: normal !important; position: static !important; background: transparent !important;
+  }
+  .guide-table th { background: var(--panel2) !important; color: #cbd5e1; font-weight: 600; cursor: default; }
+  .guide-steps { list-style: none; padding: 0; margin: 10px 0; }
+  .guide-steps li { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; font-size: 13px; color: #dbeafe; }
+  .step-num {
+    flex: 0 0 24px; height: 24px; border-radius: 999px; background: #1d4ed8; color: #fff;
+    font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 2px;
+  }
+  .guide-disclaimer {
+    background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px; margin-top: 16px; font-size: 12px; color: var(--muted);
+  }
   @media (max-width: 640px) {
     .mode-bar { grid-template-columns: 1fr; }
     .charts-grid { grid-template-columns: 1fr; }
@@ -724,8 +781,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <h1>📈 台股動能與成交量雷達</h1>
       <div class="meta" id="metaLine">載入中...</div>
     </div>
-    <div>
+    <div class="header-right">
       <span class="pill" id="rangePill"></span>
+      <button class="guide-btn" id="openGuideBtn" type="button">📖 使用說明書</button>
     </div>
   </header>
 
@@ -821,6 +879,158 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="close-btn" id="closeModal">關閉</button>
     </div>
     <div class="chart-wrap" style="height:300px;"><canvas id="stockChart"></canvas></div>
+  </div>
+</div>
+
+<!-- 使用說明書 Modal -->
+<div class="modal-bg" id="guideModalBg">
+  <div class="modal guide-modal">
+    <div class="modal-head">
+      <div>
+        <div class="guide-kicker">TAIWAN STOCK MARKET MOMENTUM STRATEGY</div>
+        <h2 style="margin:2px 0 0;font-size:19px;">📖 選股邏輯與使用說明書</h2>
+        <div class="meta">整合「魚頭（起漲點）」與「魚身（主升段）」雙模式之篩選規則、評分架構與操作手冊</div>
+      </div>
+      <button class="close-btn" id="closeGuideBtn" type="button">關閉</button>
+    </div>
+
+    <p style="margin-top:0;color:#cbd5e1;">
+      這套網站的目的不是報明牌，也不是預測哪家公司未來獲利最高，而是協助你回答一個具體問題：<strong>「在當下的台股市場環境裡，哪些股票正處於值得研究的起漲點或主升段？」</strong>
+    </p>
+
+    <div class="guide-callout">
+      <b>核心操作三原則</b><br/>
+      先看大盤環境（決定今天要不要出手、總倉位多大） → 再用量化分數（把研究範圍縮小到前段班） → 最後做資訊查核與停損紀律（排除紅旗地雷、控制下檔風險）。
+    </div>
+
+    <div class="guide-diagram">
+      <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="魚頭、魚身、魚尾策略定位示意圖">
+        <rect x="8" y="8" width="236" height="148" rx="8" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.35)"/>
+        <rect x="252" y="8" width="290" height="148" rx="8" fill="rgba(56,189,248,0.12)" stroke="rgba(56,189,248,0.35)"/>
+        <rect x="550" y="8" width="202" height="148" rx="8" fill="rgba(239,68,68,0.12)" stroke="rgba(239,68,68,0.35)"/>
+        <text x="126" y="30" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="700">🐟 魚頭：起漲點</text>
+        <text x="397" y="30" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="700">🐠 魚身：主升段</text>
+        <text x="651" y="30" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">⚠️ 魚尾：過熱警戒</text>
+        <polyline points="24,132 145,127 195,112 252,96 395,72 542,48 590,42 732,108" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="195" cy="112" r="5.5" fill="#f59e0b"/>
+        <text x="195" y="99" text-anchor="middle" fill="#fcd34d" font-size="11">突破點</text>
+        <circle cx="395" cy="72" r="5.5" fill="#38bdf8"/>
+        <text x="395" y="59" text-anchor="middle" fill="#7dd3fc" font-size="11">趨勢確認</text>
+        <circle cx="590" cy="42" r="5.5" fill="#ef4444"/>
+        <text x="635" y="56" text-anchor="middle" fill="#fca5a5" font-size="11">乖離過熱</text>
+        <text x="126" y="174" text-anchor="middle" fill="#94a3b8" font-size="11">壓縮後放量突破・停損緊 (-6%～-8%)</text>
+        <text x="397" y="174" text-anchor="middle" fill="#94a3b8" font-size="11">均線多頭穩定推升・守60MA/回撤15%</text>
+        <text x="651" y="174" text-anchor="middle" fill="#94a3b8" font-size="11">高乖離警告・不建議追高</text>
+      </svg>
+      <div class="guide-caption">圖 1：策略定位示意——「魚頭」與「魚身」對應截然不同的風險報酬結構與進出場紀律。</div>
+    </div>
+
+    <h3 class="guide-h3">一、先看大盤環境燈號</h3>
+    <p style="margin:6px 0;color:#cbd5e1;">每次開啟網站，請先確認頂部 6 張 KPI 卡片與市場環境燈號，判斷當下大盤與櫃買市場處於多頭、轉換或偏空階段，再決定開新倉的積極程度。</p>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead><tr><th>環境燈號</th><th>判斷條件（對應 KPI）</th><th>操作建議</th><th>參考總倉位</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag hot">🔴 偏多環境</span></td><td>站上 20MA ≥ 50% 且 站上 60MA ≥ 35%</td><td>正常篩選與執行</td><td>80%–100%</td></tr>
+          <tr><td><span class="tag gold">🟡 盤整／轉換</span></td><td>站上 20MA 介於 35%–50%，或 TAIEX 與 OTC 方向分歧</td><td>控管部位、嚴防假突破</td><td>40%–60%</td></tr>
+          <tr><td><span class="tag cool">🟢 偏空環境</span></td><td>站上 20MA &lt; 35% 且單日漲跌差為負</td><td>謹慎或暫停開新倉</td><td>0%–20%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="guide-h3">二、兩大策略選股邏輯與評分架構</h3>
+    <p style="margin:6px 0;color:#cbd5e1;">網站將選股拆成兩種獨立思維。選錯模式，最容易發生「想買起漲卻追到高點」，或「想抱波段卻被短線洗盤出場」。不同模式算出來的「策略分數」僅限模式內比較，不可混比。</p>
+    <div class="guide-cols">
+      <div class="guide-box head-box">
+        <b>🐟 魚頭模式（起漲點／剛突破）</b>
+        <ul>
+          <li><b>目標</b>：盤整壓縮後剛帶量點火、尚未遠離成本區。</li>
+          <li><b>勝率／賠率</b>：勝率較低、假突破較多，但賠率高。</li>
+          <li><b>硬條件</b>：漲跌幅 &gt; 0%、量比 ≥ 1.5、0% ≤ 20MA乖離 ≤ 12%、45 ≤ RSI14 ≤ 70，且動能加速或 20日% 介於 -5%～+20%。</li>
+          <li><b>紀律</b>：建議每週檢視 1–2 次；停損參考跌破突破紅K低點或 -6%～-8%。</li>
+        </ul>
+      </div>
+      <div class="guide-box body-box">
+        <b>🐠 魚身模式（主升段／強者恆強）</b>
+        <ul>
+          <li><b>目標</b>：均線多頭已成形、相對大盤持續領先。</li>
+          <li><b>勝率／賠率</b>：勝率較高、心態較穩，需防高乖離撞魚尾。</li>
+          <li><b>硬條件</b>：均線多頭（站上 20MA／60MA）、RS &gt; 0、20日% &gt; 0%、0.8 ≤ 量比 ≤ 3.5、50 ≤ RSI14 ≤ 80。</li>
+          <li><b>紀律</b>：建議每月底再平衡；新進看前 20 名、續抱放寬至前 40 名；停損 -10%～-12%，獲利逾 20% 改守 60MA 或回撤 15%。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h4 class="guide-h4">1. 魚頭綜合評分權重（0–100，橫斷面百分位加權）</h4>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead><tr><th>評分因子</th><th>權重</th><th>計算邏輯與代表意義</th></tr></thead>
+        <tbody>
+          <tr><td><b>量比點火</b></td><td>30%</td><td>量比(vs20日) 百分位，越高代表異常資金剛流入。</td></tr>
+          <tr><td><b>動能加速</b></td><td>25%</td><td><code>5日% - (20日% / 4)</code>，衡量近 5 日轉強速度是否高於 20 日均速。</td></tr>
+          <tr><td><b>波動壓縮比</b></td><td>20%</td><td><code>近10日波動 ÷ 近60日波動</code>（反向排名），數值越小代表盤整越緊。</td></tr>
+          <tr><td><b>低乖離位階</b></td><td>15%</td><td>20MA乖離在 3%–8% 給滿分，向 0% 與 12% 線性遞減。</td></tr>
+          <tr><td><b>相對大盤強度</b></td><td>10%</td><td>相對大盤RS 百分位，偏好剛由負翻正或維持微正的標的。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="guide-h4">2. 魚身綜合評分權重（依歷史資料長度自動切換）</h4>
+    <p style="margin:4px 0 8px;font-size:13px;color:var(--muted);">系統自動判斷資料天數：目前 75 交易日採用「標準版」，未來若擴充歷史資料至 250 交易日以上，自動升級為「250 日版」。</p>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead><tr><th>評分維度</th><th>75 日標準版（目前資料）</th><th>250 日升級版（資料 ≥ 1 年）</th></tr></thead>
+        <tbody>
+          <tr><td><b>累積趨勢強度</b></td><td>60日報酬率（30%）</td><td>12–1 月報酬率（25%）</td></tr>
+          <tr><td><b>風險調整動能</b></td><td>20日% ÷ 20日波動（25%）</td><td>6–1 月報酬 ÷ 120日波動（25%）</td></tr>
+          <tr><td><b>距前高比率</b></td><td>收盤 ÷ 60日高點（20%）</td><td>收盤 ÷ 250日高點（20%）</td></tr>
+          <tr><td><b>相對／近期強度</b></td><td>相對大盤RS（15%）</td><td>3–1 月報酬率（15%）</td></tr>
+          <tr><td><b>均線結構與位階</b></td><td>20MA乖離位階（10%）</td><td>120MA乖離（15%，&gt;40% 強制警示）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4 class="guide-h4">3. 全市場篩選</h4>
+    <p style="margin:4px 0;font-size:13px;color:#cbd5e1;">保留不套用魚頭或魚身硬門檻的自由查詢頁，方便手動輸入代號／股名查詢個股位置、比較上市櫃走勢，或自訂成交額與均線條件探索。</p>
+
+    <h3 class="guide-h3">三、標準使用流程（5 步驟）</h3>
+    <ol class="guide-steps">
+      <li><span class="step-num">1</span><div><b>看燈號定心態</b>：先確認當日屬於偏多、盤整或偏空環境，決定今天是積極篩選、縮小倉位，還是先觀望。</div></li>
+      <li><span class="step-num">2</span><div><b>選模式定目標</b>：想找盤整剛點火的早期機會切到魚頭；想找趨勢已成形的波段股切到魚身。</div></li>
+      <li><span class="step-num">3</span><div><b>設基礎濾網</b>：建議維持勾選「僅普通股」，並將最低成交額設在 ≥ 1 億，降低冷門股的流動性與滑價風險。</div></li>
+      <li><span class="step-num">4</span><div><b>看圖與紅旗查核</b>：依「策略分數」由高到低點開走勢圖，並花 3 分鐘查證公司近期月營收、財報、法說會或重大訊息。執行「負面一票否決」：排除財報異常、營業現金流連續惡化、重大訴訟或治理疑慮、以及無實質業務支撐的純題材炒作股。</div></li>
+      <li><span class="step-num">5</span><div><b>紀律進出與留痕</b>：進場前先寫好停損與移動停利條件（魚頭守緊、魚身守均線），不因盤中感覺良好而隨意放寬停損或凹單。</div></li>
+    </ol>
+
+    <h3 class="guide-h3">四、常用欄位與標籤白話對照</h3>
+    <div class="guide-table-wrap">
+      <table class="guide-table">
+        <thead><tr><th>欄位／標籤</th><th>白話意義與判讀重點</th></tr></thead>
+        <tbody>
+          <tr><td><b>策略分數</b></td><td>在當前合格股票池內計算（0–100），越高代表越符合該模式特徵；僅供決定研究優先順序。</td></tr>
+          <tr><td><b>量比(vs20日)</b></td><td>今日成交量相對過去 20 日均量的倍數。≥ 1.5 代表明顯放量；&gt; 3.5 需留意短線過熱出貨。</td></tr>
+          <tr><td><b>相對大盤RS</b></td><td>個股表現相較大盤的強弱。大於 0 代表跑贏大盤，是判斷資金是否集中的重要指標。</td></tr>
+          <tr><td><b>20MA乖離</b></td><td>收盤價離 20 日均線有多遠。魚頭偏好低乖離（0%–12%），魚身超過 25% 亮起警示。</td></tr>
+          <tr><td><b>RSI14</b></td><td>衡量近 14 日上漲力道。過低代表弱勢盤跌，高於 80 容易引發短線獲利了結拉回。</td></tr>
+          <tr><td><span class="tag hot">爆量點火</span> <span class="tag">壓縮突破</span></td><td>（魚頭）整理期波動縮窄後剛帶量啟動，適合優先點開走勢圖確認突破結構是否紮實。</td></tr>
+          <tr><td><span class="tag cool">低乖離轉強</span> <span class="tag">RS翻正</span></td><td>（魚頭）股價尚未遠離均線成本區，且相對大盤強度剛開始由弱轉強。</td></tr>
+          <tr><td><span class="tag gold">均線多頭</span> <span class="tag hot">趨勢領先</span></td><td>（魚身）價格站穩 20MA／60MA，且相對強度排在合格池前 20%。</td></tr>
+          <tr><td><span class="tag">貼近前高</span> <span class="tag cool">回檔守20MA</span></td><td>（魚身）上方套牢賣壓較輕，或拉回測試均線時仍具買盤支撐。</td></tr>
+          <tr><td><span class="tag warn">過熱警示</span></td><td>（魚身）短中期乖離過大，容易遭遇急殺震盪，建議列為觀察等拉回整理，不直接追價。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="guide-h3">五、風險提醒與實盤注意事項</h3>
+    <ul style="padding-left:20px;margin:8px 0;color:#cbd5e1;font-size:13px;">
+      <li style="margin-bottom:6px;"><b>分數高不等於無條件買進</b>：策略分數代表「值得優先研究的順序」。若隔日開盤大幅跳空或漲停鎖死，硬追將明顯壓縮風險報酬比。</li>
+      <li style="margin-bottom:6px;"><b>控制個股與產業集中度</b>：強勢股前 20 名有時會高度集中於單一熱門族群。實務建議單一持股不超過總資金 10%，單一細分產業不超過 25%–30%。</li>
+      <li><b>台股交易摩擦成本</b>：買賣涉及手續費、證交稅（0.3%）與滑價。頻繁進出排名微幅變動的股票會侵蝕報酬，因此魚身模式建議善用「買前 20、續抱前 40」緩衝區規則。</li>
+    </ul>
+
+    <div class="guide-disclaimer">
+      <b>免責聲明</b>：本網站與說明書僅供量化研究、資訊整理與策略回測交流之用，不構成任何形式之投資建議、買賣邀約或獲利保證。過去績效不代表未來表現，投資人應審慎評估並自負交易風險。
+    </div>
   </div>
 </div>
 
@@ -1337,6 +1547,19 @@ document.getElementById("tbody").addEventListener("click", (e) => {
 document.getElementById("closeModal").addEventListener("click", () => document.getElementById("modalBg").classList.remove("open"));
 document.getElementById("modalBg").addEventListener("click", (e) => {
   if (e.target.id === "modalBg") document.getElementById("modalBg").classList.remove("open");
+});
+
+const guideModalBg = document.getElementById("guideModalBg");
+document.getElementById("openGuideBtn").addEventListener("click", () => guideModalBg.classList.add("open"));
+document.getElementById("closeGuideBtn").addEventListener("click", () => guideModalBg.classList.remove("open"));
+guideModalBg.addEventListener("click", (e) => {
+  if (e.target.id === "guideModalBg") guideModalBg.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.getElementById("modalBg").classList.remove("open");
+    guideModalBg.classList.remove("open");
+  }
 });
 
 renderSubTabs();
